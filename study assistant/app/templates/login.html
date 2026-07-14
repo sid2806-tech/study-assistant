@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Studyflow AI{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="glass-panel auth-card fade-in">
+        <div class="auth-header">
+            <div class="logo">
+                <i data-lucide="graduation-cap" class="logo-icon"></i>
+                <h1>Studyflow AI</h1>
+            </div>
+            <p class="subtitle">Accelerate your learning journey</p>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-error">
+            <i data-lucide="alert-circle" class="alert-icon"></i>
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form action="{{ url_for('login_page') }}" method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <div class="input-wrapper">
+                    <i data-lucide="user" class="input-icon"></i>
+                    <input type="text" id="username" name="username" placeholder="Enter your username" required autocomplete="username">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-wrapper">
+                    <i data-lucide="lock" class="input-icon"></i>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                <span>Login</span>
+                <i data-lucide="log-in"></i>
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>New to Studyflow AI? <a href="{{ url_for('register_page') }}">Create an account</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

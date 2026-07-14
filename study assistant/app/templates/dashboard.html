@@ -1,0 +1,714 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Studyflow AI{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar glass-panel">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i data-lucide="graduation-cap" class="logo-icon"></i>
+                <h2>Studyflow AI</h2>
+            </div>
+            <!-- Mobile Menu Close Button -->
+            <button class="mobile-close-btn" id="mobile-close"><i data-lucide="x"></i></button>
+        </div>
+        
+        <div class="user-profile">
+            <div class="avatar">
+                <span>{{ username[0].upper() if username else 'S' }}</span>
+            </div>
+            <div class="user-info">
+                <span class="username">{{ username }}</span>
+                <span class="user-role">Student</span>
+            </div>
+        </div>
+
+        <!-- Streak Widget -->
+        <div class="streak-widget glass-panel-nested">
+            <div class="streak-header">
+                <span class="streak-title">Daily Study Streak</span>
+                <i data-lucide="flame" class="streak-icon animate-pulse"></i>
+            </div>
+            <div class="streak-value">
+                <span id="current-streak">0</span> Days
+            </div>
+            <div class="streak-footer">
+                <span>Longest: <strong id="longest-streak">0</strong> days</span>
+            </div>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="#dashboard" class="nav-item active" data-tab="tab-dashboard">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Focus Desk</span>
+            </a>
+            <a href="#notes" class="nav-item" data-tab="tab-notes">
+                <i data-lucide="beaker"></i>
+                <span>AI Study Lab</span>
+            </a>
+            <a href="#chat" class="nav-item" data-tab="tab-chat">
+                <i data-lucide="sparkles"></i>
+                <span>AI Copilot</span>
+            </a>
+            <a href="#settings" class="nav-item" data-tab="tab-settings">
+                <i data-lucide="settings"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Theme">
+                <i data-lucide="sun" class="sun-icon"></i>
+                <i data-lucide="moon" class="moon-icon"></i>
+                <span class="theme-text">Light Mode</span>
+            </button>
+            <a href="{{ url_for('logout') }}" class="logout-btn">
+                <i data-lucide="log-out"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Top Navigation Bar (Mobile Header) -->
+        <header class="top-nav glass-panel">
+            <button class="mobile-menu-btn" id="mobile-menu-toggle">
+                <i data-lucide="menu"></i>
+            </button>
+            <div class="header-title">
+                <h1 id="view-title">Dashboard</h1>
+            </div>
+            <div class="header-actions">
+                <div class="api-mode-badge" id="api-status-badge">
+                    <span class="badge-dot"></span>
+                    <span id="api-status-text">Mock AI Mode</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Sections -->
+        <div class="content-body">
+            
+            <!-- 1. DASHBOARD VIEW -->
+            <section id="tab-dashboard" class="tab-panel active">
+                <div class="dashboard-greeting fade-in">
+                    <h2>Welcome to your Focus Desk, {{ username }}! 🖥️</h2>
+                    <p>Schedule your study quests, tune in to focus music, and watch your daily streak grow.</p>
+                </div>
+
+                <!-- Stats Summary Row -->
+                <div class="stats-grid">
+                    <div class="stat-card glass-panel fade-in">
+                        <div class="stat-icon streak"><i data-lucide="flame"></i></div>
+                        <div class="stat-info">
+                            <h3>Study Streak</h3>
+                            <p class="stat-number" id="dash-streak">0 days</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel fade-in">
+                        <div class="stat-icon pdf"><i data-lucide="file-up"></i></div>
+                        <div class="stat-info">
+                            <h3>Notes Lab</h3>
+                            <p class="stat-number" id="dash-notes-count">0 files</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel fade-in">
+                        <div class="stat-icon tasks"><i data-lucide="check-circle-2"></i></div>
+                        <div class="stat-info">
+                            <h3>Quests Done</h3>
+                            <p class="stat-number" id="dash-tasks-count">0/0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel fade-in">
+                        <div class="stat-icon quiz"><i data-lucide="trophy"></i></div>
+                        <div class="stat-info">
+                            <h3>Quizzes Taken</h3>
+                            <p class="stat-number" id="dash-quizzes-count">0 quizzes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Core Desk Split Layout -->
+                <div class="planner-layout-split">
+                    <!-- Left Column: Clock, Radio & Schedule Form -->
+                    <div class="planner-control-sidebar glass-panel fade-in">
+                        <!-- Clock Widget -->
+                        <div class="planner-clock-widget glass-panel-nested center-text">
+                            <span class="widget-subtitle">Focus Quest Studio</span>
+                            <div class="digital-clock" id="digital-clock-display">00:00:00</div>
+                            <span class="widget-date-label" id="current-date-label">Schedule blocks to start focus quests</span>
+                        </div>
+
+                        <!-- Mood Refreshment Music Player Widget -->
+                        <div class="mood-music-widget glass-panel-nested">
+                            <div class="widget-header">
+                                <i data-lucide="music-4" class="music-icon"></i>
+                                <span>Mood Refreshment Radio</span>
+                            </div>
+                            <div class="music-player-body">
+                                <div class="spinning-disc-container">
+                                    <div class="spinning-disc" id="music-spinning-disc">
+                                        <i data-lucide="disc" class="vinyl-icon"></i>
+                                    </div>
+                                    <div class="audio-wave">
+                                        <span></span>
+                                        <span></span>
+                                        <span></span>
+                                        <span></span>
+                                    </div>
+                                </div>
+                                <div class="music-controls">
+                                    <div class="form-group-compact">
+                                        <select id="music-channel-select" class="glass-input-select select-sm">
+                                            <option value="lofi">📻 Lofi Study Beats</option>
+                                            <option value="deep">🧠 Deep Focus Synth</option>
+                                            <option value="chill">🍃 Chill Ambient</option>
+                                            <option value="noise">🌊 Ocean White Noise</option>
+                                        </select>
+                                    </div>
+                                    <div class="music-btn-row">
+                                        <button class="music-play-btn" id="music-play-btn" title="Play Study Beats">
+                                            <i data-lucide="play" style="width:16px;height:16px;"></i> Play
+                                        </button>
+                                        <button class="music-play-btn hidden" id="music-pause-btn" title="Pause Beats" style="background:var(--accent-purple);">
+                                            <i data-lucide="pause" style="width:16px;height:16px;"></i> Pause
+                                        </button>
+                                        <div class="volume-slider-group">
+                                            <i data-lucide="volume-2" class="vol-icon"></i>
+                                            <input type="range" id="widget-volume" min="0" max="1" step="0.05" class="range-slider">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Create Quest Form -->
+                        <div class="planner-form-card">
+                            <h3>Schedule Study Quest</h3>
+                            <form id="planner-form" class="planner-form-vertical">
+                                <div class="form-group">
+                                    <label for="planner-task-name">Quest Task Description</label>
+                                    <input type="text" id="planner-task-name" class="glass-input" placeholder="e.g. Read Physics Chapter 3" required>
+                                </div>
+                                <div class="form-row-grid">
+                                    <div class="form-group">
+                                        <label for="planner-subject">Subject</label>
+                                        <select id="planner-subject" class="glass-input-select" required>
+                                            <option value="Math">📐 Mathematics</option>
+                                            <option value="Science">🧬 Science / Physics</option>
+                                            <option value="History">⏳ History / Soc</option>
+                                            <option value="Language">📖 Languages</option>
+                                            <option value="Art">🎨 Creative Arts</option>
+                                            <option value="General" selected>💡 General Study</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="planner-due-date">Target Date</label>
+                                        <input type="date" id="planner-due-date" class="glass-input" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="planner-alarm-time">Schedule Alarm (Optional)</label>
+                                    <div class="time-input-group">
+                                        <i data-lucide="bell" style="width:14px;color:var(--text-muted)"></i>
+                                        <input type="time" id="planner-alarm-time" class="glass-input">
+                                    </div>
+                                    <small class="form-tip">The chime will sound at this time to start your quest.</small>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    <i data-lucide="plus"></i>
+                                    <span>Schedule Quest</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Active Quests & Analytics Progress Graph -->
+                    <div class="planner-quests-board glass-panel fade-in">
+                        <div class="planner-header">
+                            <h2>Focus Quest Board</h2>
+                            <p>Complete scheduled targets to keep your daily study streak going.</p>
+                        </div>
+                        <div class="tasks-sections">
+                            <!-- Pending Tasks -->
+                            <div class="task-bucket">
+                                <h3>Active Quests</h3>
+                                <div class="task-list" id="planner-active-list">
+                                    <p class="empty-state">No active quests. Schedule one on the left!</p>
+                                </div>
+                            </div>
+
+                            <!-- Completed Tasks -->
+                            <div class="task-bucket">
+                                <h3>Completed Quests</h3>
+                                <div class="task-list completed-list" id="planner-completed-list">
+                                    <p class="empty-state">No completed quests.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Analytics Graph card embedded inside Focus Desk -->
+                        <div class="desk-analytics-card glass-panel-nested margin-top">
+                            <div class="panel-header">
+                                <h3>Progress Analytics (Quiz Performance)</h3>
+                            </div>
+                            <div class="chart-container-svg" id="analytics-chart-container" style="height: 180px; position:relative;">
+                                <svg id="quiz-performance-svg" viewBox="0 0 500 160" width="100%" height="160" style="overflow: visible;">
+                                    <!-- SVG chart drawn dynamically by JS -->
+                                    <text x="250" y="80" text-anchor="middle" fill="#888" font-size="13">Take quizzes in the Study Lab to plot performance analytics.</text>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. AI STUDY LAB VIEW -->
+            <section id="tab-notes" class="tab-panel">
+                <div class="notes-layout">
+                    <!-- Left Column: Upload, Custom Note, and Files List -->
+                    <div class="notes-sidebar">
+                        <!-- Upload Card -->
+                        <div class="glass-panel upload-card fade-in">
+                            <h3>Upload Notes (PDF)</h3>
+                            <p class="card-desc">Drag and drop or browse to upload academic PDFs to generate summaries, quizzes, and cards.</p>
+                            
+                            <form id="pdf-upload-form" class="dropzone">
+                                <input type="file" id="pdf-file-input" accept=".pdf" class="hidden-file-input">
+                                <div class="dropzone-inner" id="dropzone-trigger">
+                                    <i data-lucide="upload-cloud" class="dropzone-icon"></i>
+                                    <span>Select PDF File</span>
+                                    <small>Max size: 16MB</small>
+                                </div>
+                            </form>
+                            <div class="progress-bar hidden" id="upload-progress-container">
+                                <div class="bar-fill anim-progress" style="width: 100%"></div>
+                                <span class="progress-label">Parsing & Summarizing...</span>
+                            </div>
+                        </div>
+
+                        <!-- Custom Note trigger -->
+                        <button class="btn btn-secondary btn-block" id="btn-create-text-note" style="margin-top: -8px; margin-bottom: 8px;">
+                            <i data-lucide="file-edit" style="width: 14px; height: 14px; margin-right: 6px;"></i>
+                            <span>Write Text Note</span>
+                        </button>
+
+                        <!-- Notes list -->
+                        <div class="glass-panel files-list-card fade-in">
+                            <h3>Your Study Materials</h3>
+                            <div class="files-list" id="notes-files-list">
+                                <p class="empty-state">No PDF notes uploaded yet.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Note Content / Summary View / Quiz / Flashcards -->
+                    <div class="notes-main-content glass-panel fade-in" id="note-view-container">
+                        <!-- Default empty state -->
+                        <div class="empty-detail-state" id="note-view-empty">
+                            <i data-lucide="beaker" class="large-icon purple-glow" style="width: 48px; height: 48px;"></i>
+                            <h3>AI Study Lab</h3>
+                            <p>Upload a PDF notes document, write a text note, or select one from the list to view summaries and start study sessions.</p>
+                        </div>
+                        
+                        <!-- Custom Note Creator Form (hidden initially) -->
+                        <div class="note-detail-view hidden" id="note-create-text-panel">
+                            <div class="note-detail-header">
+                                <div class="title-meta">
+                                    <h2>Create Custom Text Note</h2>
+                                    <p class="upload-date">Write or paste text to generate custom summaries and quizzes.</p>
+                                </div>
+                            </div>
+                            <div class="settings-form" style="margin-top: 15px;">
+                                <div class="form-group">
+                                    <label for="create-note-title">Note Title</label>
+                                    <input type="text" id="create-note-title" class="glass-input" placeholder="e.g., Biology Mitosis Notes" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="create-note-content">Note Content</label>
+                                    <textarea id="create-note-content" class="glass-textarea" rows="10" placeholder="Write or paste your class notes, textbook chapters, or article text here..." required></textarea>
+                                </div>
+                                <div class="button-group">
+                                    <button class="btn btn-primary" id="btn-save-custom-note">
+                                        <i data-lucide="save"></i>
+                                        <span>Save & Summarize</span>
+                                    </button>
+                                    <button class="btn btn-secondary" id="btn-cancel-custom-note">
+                                        <span>Cancel</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Dynamic note detail card (hidden initially) -->
+                        <div class="note-detail-view hidden" id="note-detail-active">
+                            <div class="note-detail-header">
+                                <div class="title-meta">
+                                    <h2 id="active-note-title">Physics 101.pdf</h2>
+                                    <span class="upload-date" id="active-note-date">Uploaded 2 days ago</span>
+                                </div>
+                                <div class="actions">
+                                    <a href="#" class="btn btn-secondary btn-sm" id="btn-download-pdf-summary">
+                                        <i data-lucide="download"></i>
+                                        <span>Download PDF</span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Tabs inside notes: Summary, Quiz, Flashcards, Raw Text -->
+                            <div class="detail-tabs">
+                                <button class="detail-tab-btn active" data-content="note-summary-content">
+                                    <i data-lucide="file-text" style="width:14px; height:14px; display:inline-block; vertical-align:middle; margin-right:4px;"></i>AI Summary
+                                </button>
+                                <button class="detail-tab-btn" data-content="note-quiz-content" id="tab-btn-practice-quiz">
+                                    <i data-lucide="brain-circuit" style="width:14px; height:14px; display:inline-block; vertical-align:middle; margin-right:4px;"></i>Practice Quiz
+                                </button>
+                                <button class="detail-tab-btn" data-content="note-flashcard-content" id="tab-btn-study-cards">
+                                    <i data-lucide="layers" style="width:14px; height:14px; display:inline-block; vertical-align:middle; margin-right:4px;"></i>Flashcards
+                                </button>
+                                <button class="detail-tab-btn" data-content="note-raw-content">
+                                    <i data-lucide="menu" style="width:14px; height:14px; display:inline-block; vertical-align:middle; margin-right:4px;"></i>Extracted Text
+                                </button>
+                            </div>
+
+                            <div class="detail-content-area">
+                                <!-- 1. Summary Panel -->
+                                <div id="note-summary-content" class="detail-panel active markdown-body">
+                                    <!-- Markdown Summary goes here -->
+                                </div>
+
+                                <!-- 2. Quiz Panel (Embedded) -->
+                                <div id="note-quiz-content" class="detail-panel">
+                                    <div class="quiz-session-panel" id="quiz-session-area" style="padding: 10px 0;">
+                                        
+                                        <!-- No Quiz State / Initial generator trigger -->
+                                        <div class="session-empty-state" id="quiz-session-empty">
+                                            <i data-lucide="sparkles" class="large-icon purple-glow" style="width: 40px; height: 40px;"></i>
+                                            <h3>AI Quiz Studio</h3>
+                                            <p>Generate a 5-question multiple choice test based on this study note.</p>
+                                            <button class="btn btn-primary" id="btn-generate-note-quiz" style="margin-top: 10px;">
+                                                <i data-lucide="sparkles"></i>
+                                                <span>Generate AI Quiz</span>
+                                            </button>
+                                        </div>
+
+                                        <!-- Active Quiz Screen -->
+                                        <div class="quiz-session-active hidden" id="active-quiz-container">
+                                            <div class="session-header">
+                                                <span class="session-category" id="active-quiz-title">Interactive Quiz</span>
+                                                <div class="progress-indicator" style="float: right;">
+                                                    Question <span id="quiz-current-num">1</span>/<span id="quiz-total-num">5</span>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Quiz Progress Bar -->
+                                            <div class="session-progress-bar">
+                                                <div class="bar-fill" id="quiz-session-progress" style="width: 20%"></div>
+                                            </div>
+
+                                            <!-- Question Card -->
+                                            <div class="quiz-question-card glass-panel-nested">
+                                                <p class="question-text" id="quiz-question-text">Question text goes here?</p>
+                                                <div class="options-grid" id="quiz-options-container">
+                                                    <!-- Option buttons populated by JS -->
+                                                </div>
+                                            </div>
+
+                                            <!-- Question Feedback -->
+                                            <div class="question-feedback-box hidden" id="quiz-feedback-box">
+                                                <div class="feedback-status">
+                                                    <i data-lucide="check" class="correct-icon hidden"></i>
+                                                    <i data-lucide="x" class="incorrect-icon hidden"></i>
+                                                    <span id="quiz-feedback-title">Correct!</span>
+                                                </div>
+                                                <p id="quiz-feedback-explanation">Explanation goes here.</p>
+                                                <button class="btn btn-secondary btn-sm" id="btn-next-question">
+                                                    <span>Next Question</span>
+                                                    <i data-lucide="arrow-right"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Quiz Complete Screen -->
+                                        <div class="quiz-complete-screen hidden" id="quiz-complete-container">
+                                            <div class="complete-header" style="text-align: center;">
+                                                <i data-lucide="award" class="trophy-icon animate-bounce" style="color: #eab308; width: 48px; height: 48px;"></i>
+                                                <h2>Quiz Completed!</h2>
+                                                <p>Great job testing your knowledge.</p>
+                                            </div>
+                                            <div class="score-display" style="text-align: center; margin: 15px 0;">
+                                                <span class="score-number" id="quiz-final-score" style="font-size: 2.5rem; font-weight: 800; color: var(--accent-indigo);">4/5</span>
+                                                <span class="score-percent" id="quiz-final-percent" style="display: block; color: var(--text-secondary);">80%</span>
+                                            </div>
+                                            <div class="complete-actions" style="display: flex; justify-content: center; gap: 10px;">
+                                                <button class="btn btn-primary" id="btn-quiz-retry">
+                                                    <i data-lucide="refresh-cw"></i>
+                                                    <span>Retry Quiz</span>
+                                                </button>
+                                                <button class="btn btn-secondary" id="btn-reset-quiz-session">
+                                                    <span>Restart Session</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 3. Flashcards Panel (Embedded) -->
+                                <div id="note-flashcard-content" class="detail-panel">
+                                    <div class="quiz-session-panel" style="padding: 10px 0;">
+                                        <!-- No Cards State -->
+                                        <div class="session-empty-state" id="fc-session-empty">
+                                            <i data-lucide="layers" class="large-icon purple-glow" style="width: 40px; height: 40px;"></i>
+                                            <h3>AI Flashcard Studio</h3>
+                                            <p>Generate a set of 5 digital recall cards to memorize key terms from this note.</p>
+                                            <button class="btn btn-primary" id="btn-generate-note-cards" style="margin-top: 10px;">
+                                                <i data-lucide="sparkles"></i>
+                                                <span>Generate Flashcards</span>
+                                            </button>
+                                        </div>
+
+                                        <!-- Active Flashcard Screen -->
+                                        <div class="flashcards-session-active hidden" id="active-flashcards-container">
+                                            <div class="session-header">
+                                                <span class="session-category" id="active-fc-title">Flashcards</span>
+                                                <div class="progress-indicator" style="float: right;">
+                                                    Card <span id="fc-current-num">1</span>/<span id="fc-total-num">5</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- Interactive Card Element -->
+                                            <div class="flashcard-wrapper">
+                                                <div class="flashcard glass-panel-nested" id="flashcard-element">
+                                                    <div class="flashcard-face flashcard-front">
+                                                        <p id="fc-front-text">Front side text</p>
+                                                        <span class="hint-text"><i data-lucide="refresh-cw"></i> Click to flip</span>
+                                                    </div>
+                                                    <div class="flashcard-face flashcard-back">
+                                                        <p id="fc-back-text">Back side text</p>
+                                                        <span class="hint-text"><i data-lucide="refresh-cw"></i> Click to flip</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Controls -->
+                                            <div class="flashcard-controls" style="display: flex; justify-content: center; gap: 10px;">
+                                                <button class="btn btn-secondary btn-sm" id="btn-fc-prev">
+                                                    <i data-lucide="arrow-left"></i>
+                                                    <span>Previous</span>
+                                                </button>
+                                                <button class="btn btn-secondary btn-sm" id="btn-fc-flip">
+                                                    <i data-lucide="refresh-cw"></i>
+                                                    <span>Flip</span>
+                                                </button>
+                                                <button class="btn btn-secondary btn-sm" id="btn-fc-next">
+                                                    <span>Next</span>
+                                                    <i data-lucide="arrow-right"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 4. Extracted Text Panel -->
+                                <div id="note-raw-content" class="detail-panel">
+                                    <pre class="raw-text-viewer" id="note-raw-text"></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Lab Loader Overlay -->
+                        <div class="loader-overlay hidden" id="quiz-generator-loader">
+                            <div class="spinner"></div>
+                            <span id="gen-loader-text">Analyzing text and generating study set...</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. AI COPILOT VIEW -->
+            <section id="tab-chat" class="tab-panel">
+                <div class="chat-container glass-panel fade-in">
+                    <!-- Chat Header / Context selector -->
+                    <div class="chat-header-bar">
+                        <div class="context-selector-group">
+                            <label for="chat-pdf-select"><i data-lucide="paperclip"></i> Focus Chat Context:</label>
+                            <select id="chat-pdf-select" class="glass-input-select">
+                                <option value="">General AI Chat (No PDF Context)</option>
+                                <!-- PDF Options populated by JS -->
+                            </select>
+                        </div>
+                        <div class="chat-actions">
+                            <button class="icon-btn" id="clear-chat" title="Clear Chat History"><i data-lucide="trash-2"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Message Feed -->
+                    <div class="chat-messages" id="chat-messages-container">
+                        <div class="message assistant">
+                            <div class="message-bubble">
+                                Hello! I'm your Studyflow AI Copilot. You can ask me general study questions, or select a document above to chat directly with your notes! How can I help you learn today?
+                            </div>
+                        </div>
+                        <!-- More messages injected by JS -->
+                    </div>
+
+                    <!-- Typing Indicator -->
+                    <div class="typing-indicator-container hidden" id="chat-typing-indicator">
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                    </div>
+
+                    <!-- Input Bar -->
+                    <div class="chat-input-bar">
+                        <!-- TTS Button -->
+                        <button class="chat-btn-circle" id="chat-tts-toggle" title="Toggle Text-to-Speech Response">
+                            <i data-lucide="volume-2" class="tts-on hidden"></i>
+                            <i data-lucide="volume-x" class="tts-off"></i>
+                        </button>
+                        
+                        <!-- Speech Input Button -->
+                        <button class="chat-btn-circle" id="chat-voice-input" title="Speech to Text Input">
+                            <i data-lucide="mic" class="mic-inactive"></i>
+                            <i data-lucide="mic-off" class="mic-active hidden text-red"></i>
+                        </button>
+
+                        <input type="text" id="chat-input-field" placeholder="Ask your study question or ask about the active PDF..." autocomplete="off">
+                        
+                        <button class="chat-btn-send" id="chat-send-btn">
+                            <i data-lucide="send"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. SETTINGS VIEW -->
+            <section id="tab-settings" class="tab-panel">
+                <div class="glass-panel settings-card fade-in">
+                    <h2>Settings & AI Keys</h2>
+                    <p class="card-desc">Configure your AI assistant. You can use our local interactive Mock AI fallback engine or add your personal Gemini API key for real AI generation.</p>
+
+                    <div class="settings-form">
+                        <div class="form-group">
+                            <label for="settings-api-key">Google Gemini API Key</label>
+                            <div class="input-wrapper">
+                                <i data-lucide="key" class="input-icon"></i>
+                                <input type="password" id="settings-api-key" placeholder="Enter AIzaSy... Gemini API Key">
+                            </div>
+                            <small class="form-tip">Your API key is saved locally in your active session and never stored permanently on our server.</small>
+                        </div>
+
+                        <div class="key-status-row">
+                            <span class="status-label">Active Engine Status:</span>
+                            <span class="status-indicator-value" id="settings-active-engine">Mock AI Mode</span>
+                        </div>
+
+                        <div class="button-group">
+                            <button class="btn btn-primary" id="btn-save-settings">
+                                <i data-lucide="save"></i>
+                                <span>Save Settings</span>
+                            </button>
+                            <button class="btn btn-secondary" id="btn-clear-settings">
+                                <span>Clear API Key</span>
+                            </button>
+                        </div>
+
+                        <!-- Audio and Alarm Preferences -->
+                        <div class="settings-section-divider"></div>
+                        
+                        <div class="form-group">
+                            <label>Focus Study Alarms Settings</label>
+                            <div class="checkbox-wrapper-compact">
+                                <input type="checkbox" id="settings-mute-alarm" style="width: auto; margin-right: 8px;">
+                                <span class="checkbox-label" style="font-size: 13px; color: var(--text-secondary);">Mute Alarm Chimes (Disable sounds)</span>
+                            </div>
+                        </div>
+
+                        <div class="form-row-grid">
+                            <div class="form-group">
+                                <label for="settings-ringtone-type">Default Alarm Ringtone</label>
+                                <select id="settings-ringtone-type" class="glass-input-select">
+                                    <option value="chime">🔔 Digital Chime (Melodic)</option>
+                                    <option value="beep">🚨 High Pitch Beep (Classic)</option>
+                                    <option value="pulse">🎵 Low Frequency Pulse (Ambient)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="settings-volume">Global Audio Volume</label>
+                                <div class="volume-slider-wrapper" style="display:flex; align-items:center; gap: 8px; margin-top: 5px;">
+                                    <i data-lucide="volume-2" style="color:var(--text-secondary); width:16px; height:16px;"></i>
+                                    <input type="range" id="settings-volume" min="0" max="1" step="0.05" style="flex:1;">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="button-group" style="margin-top: 15px;">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="testAlarmAudioOutput()">
+                                <i data-lucide="play-circle"></i>
+                                <span>Preview Alarm Tone</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="settings-instructions glass-panel-nested margin-top">
+                        <h4>How to get a Gemini API Key:</h4>
+                        <ol>
+                            <li>Go to the <a href="https://aistudio.google.com/" target="_blank" rel="noopener">Google AI Studio</a> page.</li>
+                            <li>Sign in with your Google account.</li>
+                            <li>Click "Get API key" and create a new key.</li>
+                            <li>Copy and paste it into the field above!</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<!-- Alarm Alert Modal Screen Overlay -->
+<div id="alarm-trigger-modal" class="alarm-modal-overlay hidden">
+    <div class="alarm-modal-card glass-panel fade-in">
+        <div class="alarm-modal-header">
+            <i data-lucide="alarm-clock" class="alarm-bounce-icon" style="color:var(--accent-purple); width:40px; height:40px; margin-bottom: 10px;"></i>
+            <div>
+                <span class="subject-badge" id="alarm-modal-subject">MATH</span>
+            </div>
+            <h2>Quest Timebox Arrived!</h2>
+            <p>Your scheduled time block for studying has started.</p>
+        </div>
+        <div class="alarm-modal-body">
+            <p class="quest-text" id="alarm-modal-quest">Algebra Review & Chapter 3 Exercises</p>
+        </div>
+        <div class="alarm-modal-footer">
+            <button class="btn btn-primary" id="alarm-btn-start-quest">
+                <i data-lucide="play"></i>
+                <span>Start Focus Quest</span>
+            </button>
+            <button class="btn btn-secondary" id="alarm-btn-snooze">
+                <i data-lucide="snooze"></i>
+                <span>Snooze (5m)</span>
+            </button>
+            <button class="btn btn-secondary" id="alarm-btn-dismiss">
+                <span>Dismiss</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Global Toast Notification Element -->
+<div class="toast-container" id="toast-box"></div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Modular JS scripts loaded sequentially -->
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+<script src="{{ url_for('static', filename='js/notes.js') }}"></script>
+<script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
+<script src="{{ url_for('static', filename='js/planner.js') }}"></script>
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+<script src="{{ url_for('static', filename='js/audio_alarm.js') }}"></script>
+{% endblock %}
